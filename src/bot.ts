@@ -1,53 +1,57 @@
-import { TwitterApi, TweetV1 } from 'twitter-api-v2';
-import { generateImage } from './image-generator';
-import { Card, getCard } from './cards';
-import { config } from './config';
 import { CronJob } from 'cron';
+import { Card, getCard } from './cards';
+import { generateImage } from './image-generator';
+import { createPublishers, Publisher } from './publishers';
 
-const client = new TwitterApi(config.environment);
+const CRON_EXPRESSION = '30 10 * * *';
+const TIME_ZONE = 'America/Argentina/Buenos_Aires';
 
-const uploadMedia = async (): Promise<string[]> => {
+const publishCard = async (publishers: Publisher[]): Promise<void> => {
   const card: Card = getCard();
   console.log(
-    `Twitted strategy ${card.id}: ${card.quote} - ${new Date().toString()}`,
+    `Publishing strategy ${card.id}: ${card.quote} - ${new Date().toString()}`,
   );
   const image: Buffer = await generateImage(card);
 
-  const mediaId = await client.v1.uploadMedia(image, {
-    type: 'png',
-  });
-  await client.v1.createMediaMetadata(mediaId, {
-    alt_text: { text: card.quote },
-  });
-
-  return [mediaId];
+  // One platform being down must not keep the others from publishing.
+  await Promise.all(
+    publishers.map(async (publisher) => {
+      try {
+        await publisher.publish(card, image);
+      } catch (error) {
+        console.error(
+          `[${publisher.name}] could not publish card ${card.id}`,
+          error,
+        );
+      }
+    }),
+  );
 };
 
-// TODO: Add alt text for card images, for use by screen readers
-const tweetCard = async (tweet?: TweetV1) => {
-  const mediaIds: string[] = await uploadMedia();
+const publishers = createPublishers();
+await Promise.all(
+  publishers.map((publisher) => publisher.start?.() ?? Promise.resolve()),
+);
 
-  if (tweet) {
-    const tweetId: string = tweet.id_str;
-    const userHandle: string = tweet.user.screen_name;
-    await client.v1.reply(
-      'Esta es tu estrategia oblicua, @' + userHandle,
-      tweetId,
-      { media_ids: mediaIds },
-    );
-  } else {
-    await client.v2.tweet('', {
-      media: { media_ids: mediaIds },
-    });
-  }
-};
-
-new CronJob(
-  '30 10 * * *',
-  async function () {
-    await tweetCard();
-  },
+const job = new CronJob(
+  CRON_EXPRESSION,
+  () => publishCard(publishers),
   null,
   true,
-  'America/Argentina/Buenos_Aires',
+  TIME_ZONE,
 );
+
+console.log(
+  `Publishing to ${publishers.map((publisher) => publisher.name).join(', ')} on schedule "${CRON_EXPRESSION}" (${TIME_ZONE}).`,
+);
+
+const shutdown = async () => {
+  job.stop();
+  await Promise.all(
+    publishers.map((publisher) => publisher.close?.() ?? Promise.resolve()),
+  );
+  process.exit(0);
+};
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

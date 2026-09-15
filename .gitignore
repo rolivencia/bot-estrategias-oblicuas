@@ -108,3 +108,6 @@ dist
 
 # IDEs
 .idea
+
+# Threads long-lived access token, refreshed by the bot
+.threads-token.json
