@@ -1,6 +1,6 @@
 # Estrategias Oblicuas Bot 📇
 
-Bot de Twitter que emula el juego de cartas "Oblique Strategies", diseñado por Brian Eno y Peter Schmidt en 1975.
+Bot de Threads que emula el juego de cartas "Oblique Strategies", diseñado por Brian Eno y Peter Schmidt en 1975.
 
 ![image](https://user-images.githubusercontent.com/32349705/117721725-995b6500-b1b6-11eb-89f6-f8a4b28f0922.png)
 
@@ -17,7 +17,6 @@ For an english version, refer to README_en.md file.
 - [satori](https://www.npmjs.com/package/satori) - Generación de imágenes a partir de texto y HTML.
 - [prettier](https://www.npmjs.com/package/prettier) - Para mantener convenciones de estilo en el código.
 - [dotenv](https://www.npmjs.com/package/dotenv) - Manejo de variables de entorno.
-- [twitter-api-v2](https://www.npmjs.com/package/twitter-api-v2) - Cliente de Twitter para NodeJS, con soporte para tipos.
 
 ## Para comenzar
 
@@ -34,14 +33,16 @@ $ cd tu-proyecto
 $ npm install
 ```
 
-3. Generá un archivo .env con las variables de entorno requeridas por la API de Twitter:
+3. Generá un archivo .env con las variables de entorno requeridas por la API de Threads:
 
 ```
-consumer_key=XXXXXXXXXXXXXXXXXXXXXXXXX
-consumer_secret=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-access_token=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-access_token_secret=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+THREADS_USER_ID=XXXXXXXXXXXXXXXXX
+THREADS_ACCESS_TOKEN=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+THREADS_TOKEN_FILE=/data/threads-token.json
+RAILWAY_PUBLIC_DOMAIN=bot.ejemplo.com
 ```
+
+En Railway, `RAILWAY_PUBLIC_DOMAIN` se define sola al generar un dominio, y `THREADS_TOKEN_FILE` tiene que apuntar a un volumen para no perder el token renovado.
 
 4. Adicionalmente, podés configurar entre publicaciones, en horas:
 

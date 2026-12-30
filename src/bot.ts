@@ -1,51 +1,21 @@
-import { TwitterApi, TweetV1 } from 'twitter-api-v2';
 import { generateImage } from './image-generator';
 import { Card, getCard } from './cards';
-import { config } from './config';
+import { publishImage } from './threads';
 import { CronJob } from 'cron';
 
-const client = new TwitterApi(config.environment);
-
-const uploadMedia = async (): Promise<string[]> => {
+const publishCard = async () => {
   const card: Card = getCard();
-  console.log(
-    `Twitted strategy ${card.id}: ${card.quote} - ${new Date().toString()}`,
-  );
   const image: Buffer = await generateImage(card);
-
-  const mediaId = await client.v1.uploadMedia(image, {
-    type: 'png',
-  });
-  await client.v1.createMediaMetadata(mediaId, {
-    alt_text: { text: card.quote },
-  });
-
-  return [mediaId];
-};
-
-// TODO: Add alt text for card images, for use by screen readers
-const tweetCard = async (tweet?: TweetV1) => {
-  const mediaIds: string[] = await uploadMedia();
-
-  if (tweet) {
-    const tweetId: string = tweet.id_str;
-    const userHandle: string = tweet.user.screen_name;
-    await client.v1.reply(
-      'Esta es tu estrategia oblicua, @' + userHandle,
-      tweetId,
-      { media_ids: mediaIds },
-    );
-  } else {
-    await client.v2.tweet('', {
-      media: { media_ids: mediaIds },
-    });
-  }
+  await publishImage(image, card.quote);
+  console.log(
+    `Published strategy ${card.id}: ${card.quote} - ${new Date().toString()}`,
+  );
 };
 
 new CronJob(
   '30 10 * * *',
   async function () {
-    await tweetCard();
+    await publishCard();
   },
   null,
   true,
