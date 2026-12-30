@@ -44,16 +44,17 @@ Las specs que impone Meta las cumple el render actual: PNG de 1024 × 512 px (el
 
 Variables de entorno, en un archivo `.env` o cargadas por la plataforma de hosting:
 
-| Variable                  | Requerida | Default                     | Descripción                                                                          |
-| ------------------------- | --------- | --------------------------- | ------------------------------------------------------------------------------------ |
-| `THREADS_USER_ID`         | Sí        | —                           | ID de la cuenta de Threads que publica.                                              |
-| `THREADS_ACCESS_TOKEN`    | Sí        | —                           | Token de larga duración con el que arranca el bot.                                   |
-| `IMAGE_HOST_PUBLIC_URL`   | Sí\*      | `RAILWAY_PUBLIC_DOMAIN`     | Origen público desde el que Meta descarga la card, p. ej. `https://bot.ejemplo.com`. |
-| `IMAGE_HOST_PORT`         | No        | `PORT` o `8080`             | Puerto en el que el bot sirve las imágenes.                                          |
-| `IMAGE_HOST_BIND_ADDRESS` | No        | `0.0.0.0`                   | Interfaz en la que escucha.                                                          |
-| `THREADS_TOKEN_FILE`      | No        | `.threads-token.json`       | Dónde se guarda el token refrescado. Tiene que ser almacenamiento persistente.       |
-| `THREADS_API_BASE_URL`    | No        | `https://graph.threads.net` | Útil para apuntar a un mock en pruebas.                                              |
-| `ENABLED_PLATFORMS`       | No        | `threads`                   | Plataformas activas, separadas por coma.                                             |
+| Variable                  | Requerida | Default                     | Descripción                                                                                             |
+| ------------------------- | --------- | --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `THREADS_USER_ID`         | Sí        | —                           | ID de la cuenta de Threads que publica.                                                                 |
+| `THREADS_ACCESS_TOKEN`    | Sí        | —                           | Token de larga duración con el que arranca el bot.                                                      |
+| `IMAGE_HOST_PUBLIC_URL`   | Sí\*      | `RAILWAY_PUBLIC_DOMAIN`     | Origen público desde el que Meta descarga la card, p. ej. `https://bot.ejemplo.com`.                    |
+| `IMAGE_HOST_PORT`         | No        | `PORT` o `8080`             | Puerto en el que el bot sirve las imágenes.                                                             |
+| `IMAGE_HOST_BIND_ADDRESS` | No        | `0.0.0.0`                   | Interfaz en la que escucha.                                                                             |
+| `THREADS_TOKEN_FILE`      | No        | `.threads-token.json`       | Dónde se guarda el token refrescado. Tiene que ser almacenamiento persistente.                          |
+| `THREADS_API_BASE_URL`    | No        | `https://graph.threads.net` | Útil para apuntar a un mock en pruebas.                                                                 |
+| `ENABLED_PLATFORMS`       | No        | `threads`                   | Plataformas activas, separadas por coma.                                                                |
+| `PUBLISH_ON_START`        | No        | `false`                     | Con `true`, publica una card extra 30 segundos después de cada arranque. Sólo para verificar un deploy. |
 
 \* En Railway se deduce sola de `RAILWAY_PUBLIC_DOMAIN`.
 
@@ -72,6 +73,12 @@ El plan Hobby alcanza, con tres cuidados:
 - **Generá el dominio público.** En Settings → Networking → Public Networking → Generate Domain, apuntado al puerto del bot. Railway inyecta `PORT` y `RAILWAY_PUBLIC_DOMAIN`, y el bot los toma de ahí, así que no hace falta configurar `IMAGE_HOST_PUBLIC_URL` a mano. Sin dominio, Meta no puede descargar la card y la publicación falla.
 - **Dejá App Sleep apagado.** El agendado vive dentro del proceso: si el servicio se duerme, sólo lo despierta tráfico HTTP entrante, y la publicación diaria no se dispara.
 - **Montá un volumen para el token.** El filesystem del servicio es efímero y se pierde en cada redeploy. Montá un volumen y apuntá el token ahí, por ejemplo `THREADS_TOKEN_FILE=/data/threads-token.json`. Sin eso, el refresco del token no sobrevive a un deploy.
+
+### Verificar el primer deploy
+
+Para no esperar a las 10:30, desplegá con `PUBLISH_ON_START=true`: el bot publica una card 30 segundos después de arrancar, margen para que Railway le enrute el tráfico público. Seguí el resultado en los logs y **borrá la variable apenas lo confirmes**: mientras esté activa, cada reinicio o redeploy publica de nuevo.
+
+### Redeploys
 
 Un redeploy justo durante la publicación descarta la imagen que estaba en memoria y el post de ese día falla; el bot lo loguea y vuelve a intentar al día siguiente.
 

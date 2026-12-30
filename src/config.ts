@@ -22,6 +22,12 @@ export interface ImageHostConfig {
 
 export interface AppConfig {
   enabledPlatforms: string[];
+  /**
+   * Publishes one extra card per process start, on top of the daily schedule.
+   * Every restart or redeploy posts again while it is on, so it is meant to be
+   * enabled only to verify a deployment.
+   */
+  publishOnStart: boolean;
   threads: ThreadsConfig;
   imageHost: ImageHostConfig;
 }
@@ -55,6 +61,7 @@ const resolvePublicBaseUrl = (): string => {
 
 export const config: AppConfig = {
   enabledPlatforms: parsePlatforms(process.env.ENABLED_PLATFORMS),
+  publishOnStart: process.env.PUBLISH_ON_START?.trim().toLowerCase() === 'true',
   threads: {
     userId: process.env.THREADS_USER_ID ?? '',
     accessToken: process.env.THREADS_ACCESS_TOKEN ?? '',
