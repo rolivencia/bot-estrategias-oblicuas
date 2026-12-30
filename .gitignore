@@ -108,3 +108,5 @@ dist
 
 # IDEs
 .idea
+
+.threads-token.json

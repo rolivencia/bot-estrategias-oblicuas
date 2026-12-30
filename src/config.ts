@@ -1,24 +1,26 @@
-// Interfaces
-import { TwitterApiTokens } from 'twitter-api-v2';
-
 // Environment
 import * as dotenv from 'dotenv';
 dotenv.config({ path: `.env` });
 
 const intervalEnv = process.env.post_interval_in_hours;
 export const config: AppConfig = {
-  environment: {
-    appKey: process.env.consumer_key ?? '',
-    appSecret: process.env.consumer_secret ?? '',
-    accessToken: process.env.access_token,
-    accessSecret: process.env.access_token_secret,
+  threads: {
+    userId: process.env.THREADS_USER_ID ?? '',
+    accessToken: process.env.THREADS_ACCESS_TOKEN ?? '',
+    tokenFile: process.env.THREADS_TOKEN_FILE ?? '.threads-token.json',
+    imageHost: process.env.RAILWAY_PUBLIC_DOMAIN ?? '',
   },
   intervalEnv: process.env.post_interval_in_hours,
   postIntervalInHours: intervalEnv ? parseInt(intervalEnv) : 24,
 };
 
 export interface AppConfig {
-  environment: TwitterApiTokens;
+  threads: {
+    userId: string;
+    accessToken: string;
+    tokenFile: string;
+    imageHost: string;
+  };
   intervalEnv: string | undefined;
   postIntervalInHours: number;
 }
