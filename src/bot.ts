@@ -21,3 +21,9 @@ new CronJob(
   true,
   'America/Argentina/Buenos_Aires',
 );
+
+// To check a deployment: posts again on every restart while it is on. The delay
+// lets Railway route traffic here, or Meta could not download the card.
+if (process.env.PUBLISH_ON_START === 'true') {
+  setTimeout(() => publishCard().catch(console.error), 30_000);
+}
