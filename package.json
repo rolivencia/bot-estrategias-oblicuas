@@ -9,7 +9,7 @@
     "dev": "tsx watch src/bot.ts",
     "lint": "eslint src",
     "prettify": "npx prettier --write .",
-    "start": "tsx src/bot.ts",
+    "start": "exec tsx src/bot.ts",
     "typecheck": "tsc --noEmit"
   },
   "lint-staged": {

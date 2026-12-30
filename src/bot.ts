@@ -27,3 +27,7 @@ new CronJob(
 if (process.env.PUBLISH_ON_START === 'true') {
   setTimeout(() => publishCard().catch(console.error), 30_000);
 }
+
+// Railway stops the bot with SIGTERM on every deploy and reports a crash unless
+// it exits with 0. The `exec` in the start script lets the signal get here.
+process.once('SIGTERM', () => process.exit());
